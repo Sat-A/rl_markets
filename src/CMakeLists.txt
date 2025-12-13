@@ -1,6 +1,6 @@
 # Add core library: rl_engine
 file(GLOB_RECURSE SRC_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} *.cpp)
-list(REMOVE_ITEM SRC_FILES "main.cpp")
+list(REMOVE_ITEM SRC_FILES "main.cpp" "lobster_test.cpp")
 
 add_library(rl_engine SHARED ${SRC_FILES})
 target_link_libraries(rl_engine
@@ -10,6 +10,10 @@ target_link_libraries(rl_engine
 # Add main executable: rl_markets
 add_executable(rl_markets main.cpp)
 target_link_libraries(rl_markets rl_engine)
+
+# Add LOBSTER test executable
+add_executable(lobster_test lobster_test.cpp)
+target_link_libraries(lobster_test rl_engine)
 
 # Include/Link dependencies:
 find_package(Boost COMPONENTS program_options system filesystem REQUIRED)

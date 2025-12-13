@@ -43,32 +43,62 @@ vector<std::tuple<string, string, string>> get_file_sample(
 
     vector<std::tuple<string, string, string>> all_files;
     for (auto s : symbols) {
-        // Check existence of data directories:
+        // Try symbol subdirectory first (standard format)
         string md_s_dir(md_dir + "/" + s);
         string tas_s_dir(tas_dir + "/" + s);
 
-        if (not check_exists(md_s_dir))
-            throw runtime_error("No such directory: " + md_s_dir);
+        bool use_subdirs = check_exists(md_s_dir) && check_exists(tas_s_dir);
+        
+        if (!use_subdirs) {
+            // Fall back to LOBSTER format: files directly in md_dir with symbol prefix
+            // Extract symbol name without venue (e.g., "AMZN" from "AMZN.L")
+            size_t dot_pos = s.find('.');
+            string symbol_prefix = (dot_pos != string::npos) ? s.substr(0, dot_pos) : s;
+            
+            // Check if LOBSTER files exist directly in md_dir
+            auto lobster_files = glob(md_dir + "/" + symbol_prefix + "*_message_*.csv");
+            if (lobster_files.empty()) {
+                throw runtime_error("No such directory: " + md_s_dir + " and no LOBSTER files in " + md_dir);
+            }
+            
+            // Process LOBSTER files (message_* -> orderbook_*)
+            for (auto f : lobster_files) {
+                // Convert message file path to orderbook file path
+                string tf = f;
+                size_t msg_pos = tf.find("_message_");
+                if (msg_pos != string::npos) {
+                    tf.replace(msg_pos, 9, "_orderbook_");  // Replace "_message_" with "_orderbook_"
+                    
+                    if (access(tf.c_str(), F_OK) != -1) {
+                        all_files.push_back(std::make_tuple(s, f, tf));
+                    }
+                }
+            }
+        } else {
+            // Standard subdirectory format
+            if (not check_exists(md_s_dir))
+                throw runtime_error("No such directory: " + md_s_dir);
 
-        if (not check_exists(tas_s_dir))
-            throw runtime_error("No such directory: " + tas_s_dir);
+            if (not check_exists(tas_s_dir))
+                throw runtime_error("No such directory: " + tas_s_dir);
 
-        // Find all file paths:
-        auto files = glob(md_s_dir + "/*.csv");
+            // Find all file paths:
+            auto files = glob(md_s_dir + "/*.csv");
 
-        for (auto f : files) {
-            string tf = f;
+            for (auto f : files) {
+                string tf = f;
 
-            tf.replace(0, md_dir.size(), tas_dir);
+                tf.replace(0, md_dir.size(), tas_dir);
 
-            int loc = f.find("md_");
-            if (loc != -1)
-                tf.replace(loc+1, 2, "tas");
-            else
-                throw runtime_error("Unexpected file name: " + f);
+                int loc = f.find("md_");
+                if (loc != -1)
+                    tf.replace(loc+1, 2, "tas");
+                else
+                    throw runtime_error("Unexpected file name: " + f);
 
-            if (access(tf.c_str(), F_OK) != -1)
-                all_files.push_back(std::make_tuple(s, f, tf));
+                if (access(tf.c_str(), F_OK) != -1)
+                    all_files.push_back(std::make_tuple(s, f, tf));
+            }
         }
     }
 

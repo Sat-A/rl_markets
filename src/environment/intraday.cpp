@@ -1,6 +1,8 @@
 #include "environment/intraday.h"
 
 #include "data/records.h"
+#include "data/basic.h"
+#include "data/lobster.h"
 #include "market/book.h"
 #include "market/market.h"
 #include "market/measures.h"
@@ -461,6 +463,55 @@ void Intraday<T1, T2>::LogTrade(char side, char type, double price,
                            side, type, price, size, pnl);
 }
 
+// Specialization for LOBSTER - LoadData needs to parse the filename to extract date
+template<>
+void Intraday<data::lobster::MarketDepth, data::lobster::TimeAndSales>::LoadData(
+    string ticker, string md_path, string tas_path)
+{
+    // Extract date from filename: e.g., "AMZN_2024-12-02_..._message_10.csv"
+    // Expected format in filename: YYYY-MM-DD or YYYYMMDD
+    int date = 0;
+    
+    // Try to find date in the format YYYY-MM-DD
+    size_t pos = md_path.find("2024-");  // Look for 2024 or other year
+    if (pos != string::npos && pos + 9 < md_path.length()) {
+        // Parse YYYY-MM-DD
+        string date_str = md_path.substr(pos, 10);  // "YYYY-MM-DD"
+        int year = stoi(date_str.substr(0, 4));
+        int month = stoi(date_str.substr(5, 2));
+        int day = stoi(date_str.substr(8, 2));
+        date = year * 10000 + month * 100 + day;
+    } else {
+        // Try to find date in format YYYYMMDD
+        pos = md_path.find_last_of('_');
+        if (pos != string::npos && pos >= 8) {
+            string potential_date = md_path.substr(pos - 8, 8);
+            // Check if all characters are digits
+            if (all_of(potential_date.begin(), potential_date.end(), ::isdigit)) {
+                date = stoi(potential_date);
+            }
+        }
+    }
+    
+    if (date == 0) {
+        throw runtime_error("Could not extract date from LOBSTER filename: " + md_path);
+    }
+    
+    // MarketDepth needs both message and orderbook files
+    market_depth.LoadCSV(md_path, tas_path, date);
+    
+    // TimeAndSales needs only the message file
+    time_and_sales.LoadCSV(md_path, date);
+
+    std::string symbol = ticker.substr(0, ticker.find_first_of('.'));
+    std::string venue  = ticker.substr(ticker.find_first_of('.') + 1);
+
+    market = market::Market::make_market(symbol, venue);
+}
+
 // Template specialisations
 template class environment::Intraday<data::basic::MarketDepth,
                                      data::basic::TimeAndSales>;
+
+template class environment::Intraday<data::lobster::MarketDepth,
+                                     data::lobster::TimeAndSales>;

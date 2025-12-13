@@ -212,7 +212,7 @@ LondonStockExchange::LondonStockExchange(std::string symbol):
 std::map<double, double> LondonStockExchange::pts_(std::string symbol)
 {
     if (symbol == "AAL" or symbol == "BATS" or symbol == "GSK" or
-        symbol == "VOD" or symbol == "HSBA")
+        symbol == "VOD" or symbol == "HSBA" or symbol == "AMZN")
         return {
             {10000., 5},
             {5000., 1},
