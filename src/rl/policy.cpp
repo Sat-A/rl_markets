@@ -55,6 +55,19 @@ unsigned int Greedy::Sample(std::vector<double> &qs)
 }
 
 
+
+Fixed::Fixed(unsigned int n_actions, unsigned seed, unsigned int fixed_action):
+    Policy(n_actions, seed),
+    _fixed_action(fixed_action)
+{}
+
+unsigned int Fixed::Sample(std::vector<double> &qs)
+{
+    return _fixed_action;
+}
+
+
+
 EpsilonGreedy::EpsilonGreedy(unsigned int n_actions,
                              double eps, double floor, unsigned int T,
                              unsigned seed):

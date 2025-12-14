@@ -136,6 +136,8 @@ void run(Config &c) {
 
     // Set up policy:
     unsigned int n_actions = c["learning"]["n_actions"].as<unsigned int>();
+    unsigned int fixed_action = c["policy"]["fixed_action"].as<unsigned int>();
+
 
     std::unique_ptr<rl::Policy> p;
     string policy_type = c["policy"]["type"].as<string>("");
@@ -144,6 +146,9 @@ void run(Config &c) {
 
     else if (policy_type == "random")
         p = std::unique_ptr<rl::Policy>(new rl::Random(n_actions, seed));
+
+    else if (policy_type == "fixed")
+        p = std::unique_ptr<rl::Policy>(new rl::Fixed(n_actions, seed,fixed_action));
 
     else if (policy_type == "epsilon_greedy") {
         float eps = c["policy"]["eps_init"].as<float>(),

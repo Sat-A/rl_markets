@@ -41,6 +41,16 @@ class Greedy: public Policy
         unsigned int Sample(std::vector<double> &qs);
 };
 
+class Fixed: public Policy
+{
+    protected:
+        const unsigned int _fixed_action;
+    public:
+        Fixed(unsigned int n_actions, unsigned seed = std::random_device{}(), unsigned int fixed_action = 0);
+
+        unsigned int Sample(std::vector<double> &qs);
+};
+
 class EpsilonGreedy: public Greedy
 {
     protected:
