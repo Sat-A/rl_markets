@@ -221,6 +221,7 @@ void run(Config &c) {
     // Run final testing phase:
     m->GoGreedy();
 
+    double total_pnl=0.0;
     environment::Intraday<> env(c);
     for (int i = 0; i < n_eval_episodes; i++) {
         data_sample_t ds = test_set[i];
@@ -240,11 +241,15 @@ void run(Config &c) {
             cout << "\tnTr = " << env.getTotalTransactions() << endl;
             cout << "\tPpt = " << env.getEpisodePnL()/env.getTotalTransactions() << endl;
             cout << endl;
+            total_pnl += env.getEpisodePnL();
+
         }
     }
-
+    cout << "[-] Average Test PnL per ep: " << total_pnl/n_eval_episodes << endl;
     // Output testing stats to a csv:
     env.writeStats(c["output_dir"].as<string>() + "test_stats.csv");
+
+    
 
     delete m;
 }
