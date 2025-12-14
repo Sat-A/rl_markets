@@ -54,6 +54,7 @@ Market* Market::make_market(std::string symbol, std::string venue)
     else if (venue == "S" or venue == "VX") return new SwissExchange(symbol);
     else if (venue == "ST") return new StockholmStockExchange(symbol);
     else if (venue == "VI") return new ViennaStockExchange(symbol);
+    else if (venue == "NASDAQ") return new NasdaqStockExchange(symbol);
     else
         throw std::invalid_argument("[Market] Unknown exchange venue \"" + venue + "\".");
 }
@@ -310,5 +311,11 @@ SwissExchange::SwissExchange(std::string symbol):
 ViennaStockExchange::ViennaStockExchange(std::string symbol):
     Market(symbol, EUR, add_hours(9, 0), add_hours(17, add_minutes(30, 0)), {
             {100., 0.5}, {50., 0.01}, {10., 0.005}, {0., 0.001}
+           })
+{}
+
+NasdaqStockExchange::NasdaqStockExchange(std::string symbol):
+    Market(symbol, USD, add_hours(9, add_minutes(30, 0)), add_hours(16, 0), {
+             {10000., 0.01},{0., 0.01}
            })
 {}

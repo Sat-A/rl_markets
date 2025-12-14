@@ -123,6 +123,10 @@ class ViennaStockExchange: public Market {
     public: ViennaStockExchange(std::string symbol);
 };
 
+class NasdaqStockExchange: public Market {
+    public: NasdaqStockExchange(std::string symbol);
+};
+
 }
 
 #endif
