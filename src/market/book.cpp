@@ -74,7 +74,7 @@ void Book<C, DEPTH>::ApplyChanges(
         if (new_prices[l] <= 0.0)
             throw runtime_error("Prices must be non-zero positive: " + to_string(new_prices[l]));
         else if (new_volumes[l] <= 0)
-            throw runtime_error("Volumes must be non-zero positive: " + to_string(new_prices[l]));
+            throw runtime_error("Volumes must be non-zero positive: " + to_string(new_volumes[l]));
         else {
             prices[l] = new_prices[l];
             levels[new_prices[l]] = new_volumes[l];
