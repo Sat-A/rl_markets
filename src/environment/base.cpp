@@ -302,7 +302,7 @@ bool Base::performAction(int action)
                            bid_book_.observed_volume();
 
     // } while (false);
-    } while (not isTerminal() and abs(agg_mpm) < 1e-5);
+    } while (not isTerminal() and abs(agg_mpm) < 1e-3);
 
     /* BLOCK 3 - Apply inventory constraints */
     // if (risk_manager_.at_bound()) {
