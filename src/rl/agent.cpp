@@ -128,7 +128,7 @@ double Agent::getQ(State& state, int action)
         Q += w*theta[features[i]];
 
     w = get<2>(group_weights);
-    for (int i = N_TILINGS; i < 3*N_TILINGS; i++)
+    for (int i = 2*N_TILINGS; i < 3*N_TILINGS; i++)
         Q += w*theta[features[i]];
 
     return Q;
@@ -223,7 +223,7 @@ double DoubleAgent::getQb(State& state, int action)
         Q += w*theta_b[features[i]];
 
     w = get<2>(group_weights);
-    for (int i = N_TILINGS; i < 3*N_TILINGS; i++)
+    for (int i = 2*N_TILINGS; i < 3*N_TILINGS; i++)
         Q += w*theta_b[features[i]];
 
     return Q;
