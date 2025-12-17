@@ -206,7 +206,7 @@ IrishStockExchange::IrishStockExchange(std::string symbol):
 
 LondonStockExchange::LondonStockExchange(std::string symbol):
     Market(symbol, GBp,
-           add_hours(8, 0), add_hours(16, add_minutes(30, 0)),
+           add_hours(8, add_minutes(30,0)), add_hours(16, add_minutes(30, 0)),
            LondonStockExchange::pts_(symbol))
 {}
 
